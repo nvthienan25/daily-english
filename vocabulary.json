@@ -142,5 +142,257 @@
     "Hợp tác",
     "We collaborate as a team.",
     "Chúng tôi hợp tác theo nhóm."
+  ],
+  [
+    "Available",
+    "Có sẵn; rảnh",
+    "Are you available today?",
+    "Hôm nay bạn có rảnh không?",
+    "/əˈveɪləbəl/"
+  ],
+  [
+    "Prepare",
+    "Chuẩn bị",
+    "I prepare for class.",
+    "Tôi chuẩn bị cho buổi học.",
+    "/prɪˈper/"
+  ],
+  [
+    "Attend",
+    "Tham dự",
+    "I attend class daily.",
+    "Tôi đi học mỗi ngày.",
+    "/əˈtend/"
+  ],
+  [
+    "Explain",
+    "Giải thích",
+    "Please explain this.",
+    "Vui lòng giải thích điều này.",
+    "/ɪkˈspleɪn/"
+  ],
+  [
+    "Look forward to",
+    "Mong chờ",
+    "I look forward to it.",
+    "Tôi mong chờ điều đó.",
+    "/lʊk ˈfɔrwərd tu/"
+  ],
+  [
+    "Avoid",
+    "Tránh",
+    "Avoid this mistake.",
+    "Hãy tránh lỗi này.",
+    "/əˈvɔɪd/"
+  ],
+  [
+    "Notice",
+    "Nhận thấy",
+    "I noticed a problem.",
+    "Tôi nhận thấy một vấn đề.",
+    "/ˈnoʊtɪs/"
+  ],
+  [
+    "Suggest",
+    "Đề xuất",
+    "What do you suggest?",
+    "Bạn đề xuất điều gì?",
+    "/səˈdʒest/"
+  ],
+  [
+    "Complete",
+    "Hoàn thành",
+    "Complete the task.",
+    "Hãy hoàn thành nhiệm vụ.",
+    "/kəmˈpliːt/"
+  ],
+  [
+    "Run out of",
+    "Hết; cạn kiệt",
+    "We ran out of time.",
+    "Chúng ta hết thời gian.",
+    "/rʌn aʊt əv/"
+  ],
+  [
+    "Improve on",
+    "Làm tốt hơn",
+    "Improve on your work.",
+    "Hãy cải thiện công việc của bạn.",
+    "/ɪmˈpruːv ɑn/"
+  ],
+  [
+    "Discuss",
+    "Thảo luận",
+    "Let's discuss it.",
+    "Hãy thảo luận về việc đó.",
+    "/dɪˈskʌs/"
+  ],
+  [
+    "Arrange",
+    "Sắp xếp",
+    "I'll arrange a meeting.",
+    "Tôi sẽ sắp xếp cuộc họp.",
+    "/əˈreɪndʒ/"
+  ],
+  [
+    "Confirm",
+    "Xác nhận",
+    "Please confirm the date.",
+    "Vui lòng xác nhận ngày.",
+    "/kənˈfɜrm/"
+  ],
+  [
+    "Depend on",
+    "Phụ thuộc vào",
+    "It depends on you.",
+    "Điều đó phụ thuộc vào bạn.",
+    "/dɪˈpend ɑn/"
+  ],
+  [
+    "Measure",
+    "Đo lường",
+    "Measure the part.",
+    "Hãy đo chi tiết.",
+    "/ˈmeʒər/"
+  ],
+  [
+    "Adjust",
+    "Điều chỉnh",
+    "Adjust the settings.",
+    "Hãy điều chỉnh cài đặt.",
+    "/əˈdʒʌst/"
+  ],
+  [
+    "Prevent",
+    "Ngăn ngừa",
+    "Prevent accidents.",
+    "Hãy ngăn ngừa tai nạn.",
+    "/prɪˈvent/"
+  ],
+  [
+    "Take your time",
+    "Cứ từ từ",
+    "Take your time.",
+    "Bạn cứ từ từ.",
+    "/teɪk jər taɪm/"
+  ],
+  [
+    "Equipment",
+    "Thiết bị",
+    "Check the equipment.",
+    "Hãy kiểm tra thiết bị.",
+    "/ɪˈkwɪpmənt/"
+  ],
+  [
+    "Follow up",
+    "Theo dõi tiếp",
+    "I'll follow up tomorrow.",
+    "Ngày mai tôi sẽ theo dõi tiếp.",
+    "/ˈfɑloʊ ʌp/"
+  ],
+  [
+    "Identify",
+    "Xác định",
+    "Identify the issue.",
+    "Hãy xác định vấn đề.",
+    "/aɪˈdentəfaɪ/"
+  ],
+  [
+    "Resolve",
+    "Giải quyết",
+    "We resolved the issue.",
+    "Chúng tôi đã giải quyết vấn đề.",
+    "/rɪˈzɑlv/"
+  ],
+  [
+    "Under pressure",
+    "Chịu áp lực",
+    "I work under pressure.",
+    "Tôi làm việc dưới áp lực.",
+    "/ˈʌndər ˈpreʃər/"
+  ],
+  [
+    "Procedure",
+    "Quy trình",
+    "Follow the procedure.",
+    "Hãy tuân theo quy trình.",
+    "/prəˈsiːdʒər/"
+  ],
+  [
+    "Verify",
+    "Xác minh",
+    "Verify the results.",
+    "Hãy xác minh kết quả.",
+    "/ˈverəfaɪ/"
+  ],
+  [
+    "Take initiative",
+    "Chủ động",
+    "Take initiative at work.",
+    "Hãy chủ động trong công việc.",
+    "/teɪk ɪˈnɪʃətɪv/"
+  ],
+  [
+    "Allocate",
+    "Phân bổ",
+    "Allocate enough time.",
+    "Hãy phân bổ đủ thời gian.",
+    "/ˈæləkeɪt/"
+  ],
+  [
+    "Evaluate",
+    "Đánh giá",
+    "Evaluate the results.",
+    "Hãy đánh giá kết quả.",
+    "/ɪˈvæljueɪt/"
+  ],
+  [
+    "In the long run",
+    "Về lâu dài",
+    "It helps in the long run.",
+    "Điều đó có ích về lâu dài.",
+    "/ɪn ðə lɔŋ rʌn/"
+  ],
+  [
+    "Implement",
+    "Triển khai",
+    "Implement the plan.",
+    "Hãy triển khai kế hoạch.",
+    "/ˈɪmpləment/"
+  ],
+  [
+    "Troubleshoot",
+    "Tìm và xử lý lỗi",
+    "Troubleshoot the machine.",
+    "Hãy tìm và xử lý lỗi máy.",
+    "/ˈtrʌbəlʃuːt/"
+  ],
+  [
+    "Streamline",
+    "Tinh giản",
+    "Streamline the process.",
+    "Hãy tinh giản quy trình.",
+    "/ˈstriːmlaɪn/"
+  ],
+  [
+    "Mitigate",
+    "Giảm thiểu",
+    "Mitigate the risks.",
+    "Hãy giảm thiểu rủi ro.",
+    "/ˈmɪtəɡeɪt/"
+  ],
+  [
+    "Go the extra mile",
+    "Nỗ lực hơn mức yêu cầu",
+    "She goes the extra mile.",
+    "Cô ấy luôn nỗ lực hơn mức yêu cầu.",
+    "/ɡoʊ ði ˈekstrə maɪl/"
+  ],
+  [
+    "Proficient",
+    "Thành thạo",
+    "He is proficient in CNC.",
+    "Anh ấy thành thạo CNC.",
+    "/prəˈfɪʃənt/"
   ]
 ]
