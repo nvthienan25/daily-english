@@ -1,0 +1,20 @@
+name: Import public domain stories
+on:
+  push:
+    paths:
+      - library/import_stories.py
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python library/import_stories.py
+      - run: |
+          git config user.name "English Library"
+          git config user.email "actions@users.noreply.github.com"
+          git add library/texts
+          git diff --cached --quiet || git commit -m "Import original public domain stories"
+          git push
