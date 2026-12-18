@@ -1,5 +1,5 @@
 /**
- * Daily English journal reconciler.
+ * Daily English 3.1 journal reconciler.
  * Usage: node sync-journal.mjs input.xlsx vocabulary.json output.xlsx YYYY-MM-DD
  * Requires @oai/artifact-tool. The supplied date is local America/Chicago.
  * No network access or credentials; the caller retrieves input and saves output.
@@ -16,7 +16,11 @@ const data=JSON.parse(await fs.readFile(source,"utf8"));
 if (!Array.isArray(data)||!data.length||data.length>9994||data.some(x=>!Array.isArray(x)||x.length!==7||x.some(v=>typeof v!=="string"||!v.trim()))) throw Error("Invalid seven-field vocabulary source");
 if (new Set(data.map(x=>x[0].trim().toLowerCase())).size!==data.length||data[0][0]!=="Reliable") throw Error("Duplicate or unexpected source");
 const dates=[];
-for(let ms=begin;ms<=end;ms+=DAY)if(new Date(ms).getUTCDay()!==0)dates.push(ms/DAY+25569);
+const effective=Date.UTC(2026,11,24);
+for(let ms=begin;ms<=end;ms+=DAY){
+ const d=new Date(ms);
+ if(d.getUTCDay()!==0 && !(ms>=effective && [24,25].includes(d.getUTCDate()))) dates.push(ms/DAY+25569);
+}
 if(dates.length>data.length) throw Error("Source vocabulary exhausted: append before syncing");
 const w=await SpreadsheetFile.importXlsx(await FileBlob.load(input));
 const history=w.worksheets.getItem("Từ vựng"),bank=w.worksheets.getItem("Kho từ vựng");
@@ -59,8 +63,17 @@ for(let i=0;i<data.length;i++){
    bank.getRange(`B${row}:F${row}`).values=[vals];refreshBank++;
  }
 }
-const changed=addHistory+addBank+refreshBank>0;
-if(changed){
+const titles=[
+ ["A2","Bắt đầu 03/12/2026 • Ôn Chủ Nhật và ngày 24 • Kiểm tra ngày 25"],
+ ["D4","Không thêm từ mới Chủ Nhật, ngày 24–25. Kiểm tra ngày 25."]
+];
+let refreshPolicy=0;
+for(const [cell,value] of titles){
+ const range=history.getRange(cell);
+ if(range.values[0][0]!==value){range.values=[[value]];refreshPolicy++;}
+}
+const changed=addHistory+addBank+refreshBank+refreshPolicy>0;
+if(addBank+refreshBank>0){
  const [y,m,d]=asOf.split("-");
  bank.getRange("D3").values=[[`${data.length} mục nguồn được đối chiếu ngày ${d}/${m}/${y}`]];
 }
@@ -71,4 +84,4 @@ if(changed){
  w.calculationSettings={...w.calculationSettings,mode:"autoNoTable",iterate:true,iterateCount:100,iterateDelta:0.001};
  const file=await SpreadsheetFile.exportXlsx(w);await file.save(output);
 }
-console.log(JSON.stringify({changed,addHistory,addBank,refreshBank,historyCount,bankCount,asOf,output:changed?output:null}));
+console.log(JSON.stringify({changed,addHistory,addBank,refreshBank,refreshPolicy,historyCount,bankCount,asOf,output:changed?output:null}));

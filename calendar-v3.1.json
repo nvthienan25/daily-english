@@ -1,0 +1,13 @@
+{
+  "version": "3.1",
+  "timezone": "America/Chicago",
+  "start_date": "2026-12-03",
+  "monthly_pause_effective_date": "2026-12-24",
+  "weekly_review_weekday": "Sunday",
+  "monthly_review_day": 24,
+  "monthly_test_day": 25,
+  "bank_replenishment_day": 26,
+  "precedence": ["monthly_review", "monthly_test", "weekly_review", "daily"],
+  "indexing": "Zero-based vocabulary array index advances on learning days only; no wrapping, preserve order.",
+  "history": "Scheduled/displayed does not mean learned or test completed."
+}
