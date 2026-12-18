@@ -1,5 +1,5 @@
 /**
- * Daily English 3.1 journal reconciler.
+ * Daily English 3.1 journal reconciler with learning-progress view.
  * Usage: node sync-journal.mjs input.xlsx vocabulary.json output.xlsx YYYY-MM-DD
  * Requires @oai/artifact-tool. The supplied date is local America/Chicago.
  * No network access or credentials; the caller retrieves input and saves output.
@@ -15,11 +15,14 @@ if (!Number.isFinite(end)||new Date(end).toISOString().slice(0,10)!==asOf||end<b
 const data=JSON.parse(await fs.readFile(source,"utf8"));
 if (!Array.isArray(data)||!data.length||data.length>9994||data.some(x=>!Array.isArray(x)||x.length!==7||x.some(v=>typeof v!=="string"||!v.trim()))) throw Error("Invalid seven-field vocabulary source");
 if (new Set(data.map(x=>x[0].trim().toLowerCase())).size!==data.length||data[0][0]!=="Reliable") throw Error("Duplicate or unexpected source");
-const dates=[];
+const dates=[],planned=[];
 const effective=Date.UTC(2026,11,24);
-for(let ms=begin;ms<=end;ms+=DAY){
+for(let ms=begin;ms<=end||planned.length<data.length;ms+=DAY){
  const d=new Date(ms);
- if(d.getUTCDay()!==0 && !(ms>=effective && [24,25].includes(d.getUTCDate()))) dates.push(ms/DAY+25569);
+ if(d.getUTCDay()!==0 && !(ms>=effective && [24,25].includes(d.getUTCDate()))) {
+  if(ms<=end)dates.push(ms/DAY+25569);
+  if(planned.length<data.length)planned.push(ms/DAY+25569);
+ }
 }
 if(dates.length>data.length) throw Error("Source vocabulary exhausted: append before syncing");
 const w=await SpreadsheetFile.importXlsx(await FileBlob.load(input));
@@ -65,23 +68,108 @@ for(let i=0;i<data.length;i++){
 }
 const titles=[
  ["A2","Bắt đầu 03/12/2026 • Ôn Chủ Nhật và ngày 24 • Kiểm tra ngày 25"],
- ["D4","Không thêm từ mới Chủ Nhật, ngày 24–25. Kiểm tra ngày 25."]
+ ["H6","Trạng thái hiển thị"]
 ];
 let refreshPolicy=0;
 for(const [cell,value] of titles){
  const range=history.getRange(cell);
  if(range.values[0][0]!==value){range.values=[[value]];refreshPolicy++;}
 }
-const changed=addHistory+addBank+refreshBank+refreshPolicy>0;
+// The existing journal owns the evidence. The bank adds the full planned schedule,
+// and its formulas link to the journal; a date alone never establishes actual display.
+const progressHeader=bank.getRange("H5").values[0][0];
+let refreshProgress=0;
+function setValue(sheet,cell,v){
+ const r=sheet.getRange(cell);
+ if(r.values[0][0]!==v){r.values=[[v]];refreshProgress++;}
+}
+function setFormula(sheet,cell,v){
+ const r=sheet.getRange(cell);
+ if(r.formulas[0][0]!==v){r.formulas=[[v]];refreshProgress++;}
+}
+const brown="#624E3A", cream="#F3E9D7", sage="#DDE8DA", green="#2F5942", grid="#9B8D7C";
+const body="#332C25";
+const border={preset:"all",style:"thin",color:grid};
+if(progressHeader!=="Ngày dự kiến"){
+  bank.getRange("H1:I1").merge();
+  bank.getRange("H1:I1").format={fill:brown,font:{name:"Calibri",bold:true,color:"#FFFFFF",size:14},verticalAlignment:"center",horizontalAlignment:"center"};
+  bank.getRange("H1").values=[["LỊCH HIỂN THỊ"]];
+  bank.getRange("H2:I2").format={fill:cream,font:{name:"Calibri",size:10,color:body},verticalAlignment:"center",horizontalAlignment:"center"};
+  bank.getRange("H2").values=[["Đối chiếu đến"]];
+  bank.getRange("I2").setNumberFormat("dd/mm/yyyy");
+  bank.getRange("H3:I3").format={fill:sage,font:{name:"Calibri",size:11,bold:true,color:green},verticalAlignment:"center",horizontalAlignment:"center"};
+  bank.getRange("H3").values=[["Đã xác nhận hiển thị"]];
+  bank.getRange("H5:I5").format={fill:"#806C51",font:{name:"Calibri",size:10,bold:true,color:"#FFFFFF"},verticalAlignment:"center",horizontalAlignment:"center",wrapText:true,borders:border};
+  bank.getRange("H5:I5").values=[["Ngày dự kiến","Trạng thái hiển thị"]];
+  bank.getRange("H:H").format.columnWidth=22;
+  bank.getRange("I:I").format.columnWidth=36;
+  for(const address of ["A4:B4","C4:D4","E4:G4","H4:I4"])bank.getRange(address).merge();
+  bank.getRange("A4:I4").format={fill:"#F6ECD9",font:{name:"Calibri",bold:true,size:10,color:green},horizontalAlignment:"center",verticalAlignment:"center",wrapText:true,borders:border,rowHeight:30};
+  const setupRules=(range,first)=>{
+    range.conditionalFormats.addCustom(`=LEFT(${first},11)="Đã hiển thị"`,{fill:"#DDE8DA",font:{color:"#2F5942",bold:true}});
+    range.conditionalFormats.addCustom(`=${first}="Chưa đến lịch"`,{fill:"#EDEDED",font:{color:"#666666"}});
+    range.conditionalFormats.addCustom(`=LEFT(${first},11)="Đã lên lịch"`,{fill:"#F7E5B6",font:{color:"#765317"}});
+    range.conditionalFormats.addCustom(`=${first}="Đến lịch - chưa ghi nhận"`,{fill:"#F7E5B6",font:{color:"#765317"}});
+  };
+  setupRules(bank.getRange("I6:I10000"),"$I6");
+  setupRules(history.getRange("H7:H10000"),"$H7");
+  refreshProgress++;
+}
+setValue(bank,"I2",end/DAY+25569);
+setFormula(bank,"I3",`=COUNTIF('Từ vựng'!$H$7:$H$10000,"Đã hiển thị*")`);
+setFormula(bank,"A4",`="Đến lịch: "&'Từ vựng'!$C$4&" / "&$C$3`);
+setFormula(bank,"C4",`=IF('Từ vựng'!$C$4=0,"Chưa có bài","Mới nhất: Day "&TEXT('Từ vựng'!$C$4,"000")&" - "&INDEX($B$6:$B$10000,'Từ vựng'!$C$4))`);
+setFormula(bank,"E4",`=IF('Từ vựng'!$C$4>=$C$3,"Cần bổ sung kho","Kế tiếp: "&INDEX($B$6:$B$10000,'Từ vựng'!$C$4+1)&" ("&TEXT(INDEX($H$6:$H$10000,'Từ vựng'!$C$4+1),"dd/mm/yyyy")&")")`);
+setFormula(bank,"H4",`="Chưa đến lịch: "&($C$3-'Từ vựng'!$C$4)`);
+setFormula(history,"D4",`=IF(C4=0,"Chưa có bài","Day "&TEXT(C4,"000")&" - "&INDEX(C7:C10000,C4))&" | Đã xác nhận hiển thị: "&'Kho từ vựng'!I3&" | Chưa xác nhận: "&(C4-'Kho từ vựng'!I3)&" | "&'Kho từ vựng'!E4`);
+history.getRange("D4").format.wrapText=true;
+history.getRange("A4:H4").format.rowHeight=36;
+// Extend the original bank with real Excel dates and live status formulas.
+const plannedRange=bank.getRange(`H6:H${data.length+5}`);
+const statusRange=bank.getRange(`I6:I${data.length+5}`);
+const oldDates=plannedRange.values, oldStatus=statusRange.formulas;
+const newDates=planned.map(d=>[d]);
+const newStatus=planned.map((_,i)=>{
+ const row=i+6, hr=i+7;
+ return [`=IF(A${row}<='Từ vựng'!$C$4,'Từ vựng'!H${hr},IF(H${row}<=$I$2,"Đến lịch - chưa ghi nhận","Chưa đến lịch"))`];
+});
+const changedDates=newDates.some((r,i)=>r[0]!==oldDates[i][0]);
+const changedStatus=newStatus.some((r,i)=>r[0]!==oldStatus[i][0]);
+if(changedDates||changedStatus){
+ for(let i=0;i<planned.length;i++){
+   if(oldDates[i][0]===newDates[i][0]&&oldStatus[i][0]===newStatus[i][0])continue;
+   const r=i+6;
+   const pair=bank.getRange(`H${r}:I${r}`);
+   pair.format={fill:i%2===0?"#F4EFE5":"#FFFFFF",font:{name:"Calibri",size:10,color:body},verticalAlignment:"center",wrapText:true,borders:border};
+   bank.getRange(`H${r}`).format.horizontalAlignment="center";
+   bank.getRange(`H${r}`).setNumberFormat("dd/mm/yyyy");
+   bank.getRange(`I${r}`).format.horizontalAlignment="left";
+ }
+ if(changedDates)plannedRange.values=newDates;
+ if(changedStatus)statusRange.formulas=newStatus;
+ refreshProgress++;
+}
+const changed=addHistory+addBank+refreshBank+refreshPolicy+refreshProgress>0;
 if(addBank+refreshBank>0){
  const [y,m,d]=asOf.split("-");
  bank.getRange("D3").values=[[`${data.length} mục nguồn được đối chiếu ngày ${d}/${m}/${y}`]];
 }
 w.recalculate();
 const historyCount=history.getRange("C4").values[0][0], bankCount=bank.getRange("C3").values[0][0];
+const latestStatus=bank.getRange(`I${dates.length+5}`).values[0][0];
+const nextStatus=dates.length<data.length?bank.getRange(`I${dates.length+6}`).values[0][0]:null;
+if(dates.length>0&&latestStatus!==history.getRange(`H${dates.length+6}`).values[0][0])throw Error("Status link mismatch");
+if(nextStatus!==null&&nextStatus!=="Chưa đến lịch")throw Error("Next item status mismatch");
 if(historyCount!==dates.length||bankCount!==data.length)throw Error("Count mismatch "+JSON.stringify({historyCount,bankCount}));
+if(process.env.DAILY_ENGLISH_RENDER_DIR){
+ const dir=process.env.DAILY_ENGLISH_RENDER_DIR;await fs.mkdir(dir,{recursive:true});
+ for(const [sheet,range,name] of [[history,"A1:H12","journal"],[bank,"A1:I22","bank"],[bank,"H1:I24","status"]]){
+  const b=await w.render({sheetName:sheet.name,range,scale:1});
+  await fs.writeFile(dir+"/"+name+".png",new Uint8Array(await b.arrayBuffer()));
+ }
+}
 if(changed){
  w.calculationSettings={...w.calculationSettings,mode:"autoNoTable",iterate:true,iterateCount:100,iterateDelta:0.001};
  const file=await SpreadsheetFile.exportXlsx(w);await file.save(output);
 }
-console.log(JSON.stringify({changed,addHistory,addBank,refreshBank,refreshPolicy,historyCount,bankCount,asOf,output:changed?output:null}));
+console.log(JSON.stringify({changed,addHistory,addBank,refreshBank,refreshPolicy,refreshProgress,historyCount,bankCount,asOf,output:changed?output:null}));
