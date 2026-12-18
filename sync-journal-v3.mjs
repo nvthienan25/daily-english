@@ -1,5 +1,5 @@
 /**
- * Daily English 3.2 journal reconciler with private widget display evidence.
+ * Daily English 3.2 journal reconciler with private widget display evidence and user confirmations.
  * Usage: node sync-journal.mjs input.xlsx vocabulary.json output.xlsx YYYY-MM-DD [display-history.json]
  * Requires @oai/artifact-tool. The supplied date is local America/Chicago.
  * No network access or credentials; the caller retrieves input and saves output.
@@ -30,7 +30,7 @@ if(evidencePath){
  const doc=JSON.parse(await fs.readFile(evidencePath,"utf8"));
  if(doc?.schema!==1||!doc.records||typeof doc.records!=="object"||Array.isArray(doc.records))throw Error("Invalid history schema");
  for(const [day,r] of Object.entries(doc.records)){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!r||!Number.isInteger(r.day)||r.day<1||typeof r.word!=="string"||r.event!=="widget-generated")throw Error("Invalid display record");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!r||!Number.isInteger(r.day)||r.day<1||typeof r.word!=="string"||!["widget-generated","user-confirmed"].includes(r.event))throw Error("Invalid display record");
   const ms=Date.parse(day+"T00:00:00Z");
   if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==day)throw Error("Invalid display date");
   const i=r.day-1;
@@ -60,7 +60,7 @@ for(let i=0;i<dates.length;i++){
    const old=String(rows[i][7]);
    let status;
    if(old.startsWith("Đã hiển thị")||shown.has(i))status="Đã hiển thị";
-   else if(old==="Chưa có bản ghi"||old.startsWith("Đã lên lịch")||old==="Đến lịch - chưa ghi nhận"||old.startsWith("Widget đã tạo"))status="Chưa có bản ghi";
+   else if(old==="Chưa có bản ghi"||old==="Đến lịch hiển thị"||old.startsWith("Đã lên lịch")||old==="Đến lịch - chưa ghi nhận"||old.startsWith("Widget đã tạo"))status="Đến lịch hiển thị";
    else throw Error("Review unknown existing display status: "+old);
    if(status!==old){history.getRange(`H${i+7}`).values=[[status]];refreshStatus++;}
    continue;
@@ -70,7 +70,7 @@ for(let i=0;i<dates.length;i++){
  if(!filled(rows[template-7]))throw Error("Missing journal style template");
  const dest=history.getRange(`A${row}:H${row}`);
  dest.copyFrom(history.getRange(`A${template}:H${template}`),"all");
- dest.values=[[dates[i],i+1,r[0],r[4],r[1],r[2],r[3],shown.has(i)?"Đã hiển thị":"Chưa có bản ghi"]];
+ dest.values=[[dates[i],i+1,r[0],r[4],r[1],r[2],r[3],shown.has(i)?"Đã hiển thị":"Đến lịch hiển thị"]];
  dest.format.rowHeight=48;dest.format.wrapText=true;dest.format.verticalAlignment="center";
  history.getRange(`A${row}`).setNumberFormat("dd/mm/yyyy"); history.getRange(`B${row}`).setNumberFormat("000");
  addHistory++;
@@ -89,7 +89,7 @@ for(let i=0;i<data.length;i++){
 }
 const titles=[
  ["A2","Bắt đầu 03/12/2026 • Ôn Chủ Nhật và ngày 24 • Kiểm tra ngày 25"],
- ["A6","Ngày theo lịch"],["H6","Hiển thị trên widget"]
+ ["A6","Ngày theo lịch"],["H6","Tiến độ hiển thị"]
 ];
 let refreshPolicy=0;
 for(const [cell,value] of titles){
@@ -99,7 +99,7 @@ for(const [cell,value] of titles){
 // The existing journal owns the evidence. The bank adds the full planned schedule,
 // and its formulas link to the journal; a date alone never establishes actual display.
 const progressHeader=bank.getRange("H5").values[0][0];
-const migrateStyle=bank.getRange("I5").values[0][0]!=="Hiển thị trên widget";
+const migrateStyle=bank.getRange("I5").values[0][0]!=="Tiến độ hiển thị";
 let refreshProgress=0;
 function setValue(sheet,cell,v){
  const r=sheet.getRange(cell);
@@ -148,7 +148,7 @@ function headerStyle(sheet,cell,font,fill){
  r.format.horizontalAlignment="center";r.format.verticalAlignment="center";r.format.wrapText=true;
 }
 if(migrateStyle){
- setValue(bank,"I5","Hiển thị trên widget");
+ setValue(bank,"I5","Tiến độ hiển thị");
  setValue(bank,"H3","Đã hiển thị");
  headerStyle(bank,"H5","Calibri",purple);headerStyle(bank,"I5","Calibri",teal);
  headerStyle(history,"A6","Carlito",purple);headerStyle(history,"H6","Carlito",teal);
@@ -156,7 +156,7 @@ if(migrateStyle){
    range.conditionalFormats.clear();
    range.conditionalFormats.addCustom(`=${first}="Đã hiển thị"`,{fill:"#CBEAD9",font:{color:"#145C3B",bold:true}});
    range.conditionalFormats.addCustom(`=${first}="Chưa đến lịch"`,{fill:"#E7EAF0",font:{color:"#495564",bold:true}});
-   range.conditionalFormats.addCustom(`=${first}="Chưa có bản ghi"`,{fill:"#FFE2A1",font:{color:"#81520D",bold:true}});
+   range.conditionalFormats.addCustom(`=${first}="Đến lịch hiển thị"`,{fill:"#FFE2A1",font:{color:"#81520D",bold:true}});
  };
  setupRules(bank.getRange("I6:I10000"),"$I6");setupRules(history.getRange("H7:H10000"),"$H7");
  bank.getRange("H:H").format.columnWidth=20;bank.getRange("I:I").format.columnWidth=27;
@@ -172,7 +172,7 @@ setFormula(bank,"A4",`="Đến lịch: "&'Từ vựng'!$C$4&" / "&$C$3`);
 setFormula(bank,"C4",`=IF('Từ vựng'!$C$4=0,"Chưa có bài","Mới nhất: Day "&TEXT('Từ vựng'!$C$4,"000")&" - "&INDEX($B$6:$B$10000,'Từ vựng'!$C$4))`);
 setFormula(bank,"E4",`=IF('Từ vựng'!$C$4>=$C$3,"Cần bổ sung kho","Kế tiếp: "&INDEX($B$6:$B$10000,'Từ vựng'!$C$4+1)&" ("&TEXT(INDEX($H$6:$H$10000,'Từ vựng'!$C$4+1),"dd/mm/yyyy")&")")`);
 setFormula(bank,"H4",`="Chưa đến lịch: "&($C$3-'Từ vựng'!$C$4)`);
-setFormula(history,"D4",`=IF(C4=0,"Chưa có bài","Day "&TEXT(C4,"000")&" - "&INDEX(C7:C10000,C4))&" | Đã hiển thị: "&'Kho từ vựng'!I3&" | Chưa có bản ghi: "&(C4-'Kho từ vựng'!I3)&" | "&'Kho từ vựng'!E4`);
+setFormula(history,"D4",`=IF(C4=0,"Chưa có bài","Day "&TEXT(C4,"000")&" - "&INDEX(C7:C10000,C4))&" | Đã hiển thị: "&'Kho từ vựng'!I3&" | Chờ xác nhận: "&(C4-'Kho từ vựng'!I3)&" | "&'Kho từ vựng'!E4`);
 history.getRange("D4").format.wrapText=true;
 history.getRange("A4:H4").format.rowHeight=36;
 // Extend the original bank with real Excel dates and live status formulas.
@@ -182,7 +182,7 @@ const oldDates=plannedRange.values, oldStatus=statusRange.formulas;
 const newDates=planned.map(d=>[d]);
 const newStatus=planned.map((_,i)=>{
  const row=i+6, hr=i+7;
- return [`=IF(A${row}<='Từ vựng'!$C$4,'Từ vựng'!H${hr},IF(H${row}<=$I$2,"Chưa có bản ghi","Chưa đến lịch"))`];
+ return [`=IF(A${row}<='Từ vựng'!$C$4,'Từ vựng'!H${hr},IF(H${row}<=$I$2 ,"Đến lịch hiển thị","Chưa đến lịch"))`];
 });
 const changedDates=newDates.some((r,i)=>r[0]!==oldDates[i][0]);
 const changedStatus=newStatus.some((r,i)=>r[0]!==oldStatus[i][0]);
