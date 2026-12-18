@@ -8,7 +8,7 @@
 
 ## Kết nối riêng tư một lần
 
-1. Tạo repo **private** tên `daily-english-history` của tài khoản GitHub đang dùng với Daily English và khởi tạo README. Cấp quyền truy cập repo này cho kết nối GitHub của ChatGPT.
+1. Dùng repo **private** đã tạo tên `-daily-english-history` (có dấu gạch ngang ở đầu) thuộc tài khoản GitHub nvthienan25 và có README. Cấp quyền truy cập đúng repo này cho kết nối GitHub của ChatGPT.
 2. Trong GitHub Settings → Developer settings → Personal access tokens → Fine-grained tokens, tạo token giới hạn đúng repo lịch sử riêng tư, quyền **Contents: Read and write**, Metadata: Read (tự động), chọn hạn phù hợp. Không chia sẻ token, không dán vào mã hay chat.
 3. Trên iPhone mở script trong Scriptable, Run → Kết nối GitHub riêng tư → dán token vào ô bảo mật. Token chỉ lưu bằng Keychain, không lưu vào file.
 4. Mở widget. Khi cần, Run → Đồng bộ GitHub ngay. Script giữ lịch sử cục bộ ngay cả khi ngoại tuyến, tự thử đồng bộ lại khi chạy; iOS quyết định tần suất chạy. Khi token hết hạn, dùng token mới.

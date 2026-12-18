@@ -127,7 +127,7 @@ async function review(view){
 }
 // Sync only date, day number, word and widget generation event. Never upload
 // examples, personal info, tokens, preview executions, or actual learning results.
-const REPO_API="https://api.github.com/repos/nvthienan25/daily-english-history";
+const REPO_API="https://api.github.com/repos/nvthienan25/-daily-english-history";
 const KEY="daily-english-history-token-v32";
 const ACK=fm.joinPath(dir,"de32-display-ack.json");
 function scheduleRecords(){
@@ -178,7 +178,7 @@ async function syncDisplay(force=false,tokenOverride=null){
     if(!force&&Object.entries(local).every(([d,x])=>sameRecord(ack[d],x)))return {ok:true,message:"Đã đồng bộ"};
     // Enforce privacy on every upload; no writes to the public vocabulary repo.
     const repo=await ghRequest(REPO_API,token);
-    if(repo.status!==200||repo.payload.private!==true||repo.payload.full_name!=="nvthienan25/daily-english-history")return {ok:false,message:"Repo riêng tư chưa được cấp quyền"};
+    if(repo.status!==200||repo.payload.private!==true||repo.payload.full_name!=="nvthienan25/-daily-english-history")return {ok:false,message:"Repo riêng tư chưa được cấp quyền"};
     const branch=repo.payload.default_branch;
     if(typeof branch!=="string"||!branch)return {ok:false,message:"Repo chưa có nhánh. Hãy khởi tạo README."};
     const url=REPO_API+"/contents/display-history.json";
@@ -205,7 +205,7 @@ async function syncDisplay(force=false,tokenOverride=null){
 }
 async function notice(title,message){const a=new Alert();a.title=title;a.message=message;a.addAction("OK");await a.presentAlert();}
 async function configureSync(){
-  const a=new Alert();a.title="Kết nối GitHub riêng tư";a.message="Dán fine-grained token giới hạn repo daily-english-history, quyền Contents Read and write. Token chỉ lưu trong Keychain iPhone.";
+  const a=new Alert();a.title="Kết nối GitHub riêng tư";a.message="Dán fine-grained token giới hạn repo -daily-english-history, quyền Contents Read and write. Token chỉ lưu trong Keychain iPhone.";
   a.addSecureTextField("GitHub token","");a.addAction("Kết nối");a.addCancelAction("Huỷ");
   if(await a.presentAlert()!==0)return;
   const token=a.textFieldValue(0).trim();
